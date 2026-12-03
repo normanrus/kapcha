@@ -7,20 +7,20 @@
 `BLUETOOTH_CONNECT`, и запрашивается оно только когда вы открываете кооп по Bluetooth.
 
 - Пакет: `ru.kapchi.billion`
-- Версия: `versionCode 21`, `versionName 2.1`
+- Версия: `versionCode 22`, `versionName 2.2`
 - minSdk 23 (Android 6.0), targetSdk 34
 - Подпись: RSA-2048, v1 + v2 + v3
-- Размер APK: ~115 КБ, без нативных библиотек
+- Размер APK: ~113 КБ, без нативных библиотек
 - Ориентация: горизонтальная (`sensorLandscape`)
 
 ## Скачать
 
 **Опубликовано:** <https://normanrus.github.io/kapcha/> ·
 веб-версия <https://normanrus.github.io/kapcha/web/> ·
-APK <https://normanrus.github.io/kapcha/kapchi-2.1.apk> ·
+APK <https://normanrus.github.io/kapcha/kapchi-2.2.apk> ·
 репозиторий сайта <https://github.com/normanrus/kapcha> (ветка `main`, GitHub Pages из корня).
 
-- APK для Android: `dist/kapchi-2.1.apk`
+- APK для Android: `dist/kapchi-2.2.apk`
 - Веб-версия (iPhone, iPad, десктоп): `dist/web/index.html`
 - Страница: `dist/index.html`
 - Иконки для магазина: `dist/icon-512.png`, `dist/icon-512-opaque.png`
@@ -35,6 +35,13 @@ APK <https://normanrus.github.io/kapcha/kapchi-2.1.apk> ·
 5. **Комната** — вокруг монитора: окно с ночным городом, лампа, растение, полка, постер, кот, гирлянда.
 6. **Сюжет** — 18 задач-целей с текстом, наградами и цепочкой: «накопи $90», «купи перчатку», «1 000 000 капч».
 7. **Финал** — на миллиарде открывается экран победы и **единственная кнопка в игре**.
+
+### Что нового в 2.2
+
+- **Исправлен вылет на старте** со старым сохранением: счётчик заданий дня и их список писались
+  под одним ключом `daily`, и `getInt` падал на строке. Ключ счётчика теперь `dailyCnt`,
+  а всё чтение сохранения идёт через безопасные обёртки (`pvInt`/`pvLong`/`pvBool`/`pvStr`).
+- Если падение всё-таки случится, на экране показывается стектрейс, а он же пишется в `crash.txt`.
 
 ### Что нового в 2.1
 
@@ -160,8 +167,8 @@ cd dist && python3 serve.py 8080
 Нужны JDK 17+ и Android SDK (build-tools 34, platform 34).
 
 ```bash
-ANDROID_SDK_ROOT=/workspace/sdk ./build.sh                    # -> dist/kapchi-2.1.apk
-VERSION_CODE=21 VERSION_NAME=2.1 ./build.sh                   # -> dist/kapchi-2.1.apk
+ANDROID_SDK_ROOT=/workspace/sdk ./build.sh                    # -> dist/kapchi-2.2.apk
+VERSION_CODE=22 VERSION_NAME=2.2 ./build.sh                   # -> dist/kapchi-2.2.apk
 ```
 
 Пайплайн без Gradle: `aapt2 compile` → `aapt2 link` → `javac --release 17` → `d8` → упаковка `classes.dex` через python → `zipalign` → `apksigner`.

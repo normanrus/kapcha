@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>КАПЧИ: 1 000 000 000 — абсурдный идл-кликер про капчи</title>
-<meta name="description" content="Докажите, что вы человек — миллиард раз. Абсурдный идл-кликер: капчи, боты, кооп по Bluetooth. Android APK 115 КБ и веб-версия. Офлайн.">
+<meta name="description" content="Докажите, что вы человек — миллиард раз. Абсурдный идл-кликер: капчи, боты, кооп по Bluetooth. Android APK 113 КБ и веб-версия. Офлайн.">
 <link rel="icon" href="icon-512.png">
 <style>
   :root {
@@ -143,7 +143,7 @@
       <a href="#specs">Требования</a>
       <a href="web/index.html">Играть</a>
     </nav>
-    <a class="btn btn-green" href="kapchi-2.1.apk" download style="margin-left:auto">Скачать</a>
+    <a class="btn btn-green" href="kapchi-2.2.apk" download style="margin-left:auto">Скачать</a>
   </div>
 </div>
 
@@ -169,10 +169,10 @@
       </div>
       <div class="buybox">
         <div>
-          <div class="name">Версия 2.1 · Android 6.0+ · APK 115 КБ</div>
+          <div class="name">Версия 2.2 · Android 6.0+ · APK 113 КБ</div>
           <div class="name" style="color:#8fb6cb">Бесплатно, без рекламы и без интернета</div>
         </div>
-        <a class="btn btn-green" href="kapchi-2.1.apk" download>Скачать APK</a>
+        <a class="btn btn-green" href="kapchi-2.2.apk" download>Скачать APK</a>
         <a class="btn btn-blue" href="web/index.html">Играть в браузере</a>
         <a class="btn btn-ghost" href="https://github.com/normanrus/kapcha">GitHub</a>
       </div>
@@ -233,7 +233,16 @@
     <h2>Версии и обновления</h2>
     <div class="card">
       <details class="ver" open>
-        <summary><span class="v">2.1</span><span class="t">Боты-напарники, кооп по Bluetooth, кнопка вниз</span><span class="d">сейчас</span></summary>
+        <summary><span class="v">2.2</span><span class="t">Исправлен вылет при запуске</span><span class="d">сейчас</span></summary>
+        <div class="body"><ul>
+          <li>Приложение больше не падает на старте, если на телефоне осталось сохранение от 2.0 или 2.1.</li>
+          <li>Причина: счётчик заданий дня и список заданий писались под одним ключом, и при чтении число подменялось строкой.</li>
+          <li>Чтение сохранения теперь устойчиво к смене типа значения — старые сохранения подхватываются как есть.</li>
+          <li>Если что-то всё же упадёт, на экране появится текст ошибки, а не пустой рабочий стол.</li>
+        </ul></div>
+      </details>
+      <details class="ver">
+        <summary><span class="v">2.1</span><span class="t">Боты-напарники, кооп по Bluetooth, кнопка вниз</span><span class="d">декабрь</span></summary>
         <div class="body"><ul>
           <li>Боты-напарники: при старте забега выбираете, сколько ботов играет с вами — их вклад идёт в тот же миллиард.</li>
           <li>Кооп по Bluetooth: один телефон создаёт комнату, второй подключается. Без сервера и интернета.</li>
@@ -293,7 +302,7 @@
         <dl class="spec">
           <dt>ОС</dt><dd>Android 6.0 и новее (minSdk 23, targetSdk 34)</dd>
           <dt>Размер</dt><dd>115 КБ, без нативных библиотек</dd>
-          <dt>Пакет</dt><dd>ru.kapchi.billion, versionCode 21</dd>
+          <dt>Пакет</dt><dd>ru.kapchi.billion, versionCode 22</dd>
           <dt>Разрешения</dt><dd>нет; Bluetooth — только если включите кооп</dd>
           <dt>Ориентация</dt><dd>горизонтальная</dd>
           <dt>Интернет</dt><dd>не нужен, рекламы и аналитики нет</dd>
@@ -315,7 +324,7 @@
     <span>© КАПЧИ 2.0 · без движков и библиотек</span>
     <a href="https://github.com/normanrus/kapcha">GitHub</a>
     <a href="PRIVACY.md">Политика конфиденциальности</a>
-    <a href="kapchi-2.1.apk" download>APK 115 КБ</a>
+    <a href="kapchi-2.2.apk" download>APK 113 КБ</a>
     <a href="web/index.html">Веб-версия</a>
     <span style="margin-left:auto">страница собрана AI-агентом OpenHands</span>
   </footer>
