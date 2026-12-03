@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Пакет для RuStore — КАПЧИ: 1 000 000 000</title>
+<style>
+  :root {
+    --bg: #f5f7f4; --card: #fff; --ink: #16211c; --muted: #5f7068;
+    --line: #dfe6e0; --green: #2f7a4f; --green-soft: #e6f4ea; --warn: #b4531a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--green); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 80px; }
+  header.top { position: sticky; top: 0; z-index: 20; background: rgba(245,247,244,.94);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { padding: 14px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header.top b { font-size: 17px; letter-spacing: .3px; }
+  .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green); border: 1px solid #cfe6d6; }
+  .pill.warn { background: #fdf1e6; color: var(--warn); border-color: #f3d9c2; }
+  .spacer { flex: 1; }
+  h1 { font-size: 30px; margin: 26px 0 6px; letter-spacing: -.4px; }
+  .lead { color: var(--muted); margin: 0 0 26px; max-width: 70ch; }
+  h2 { font-size: 20px; margin: 34px 0 12px; letter-spacing: -.2px; }
+  h2 span.n { color: var(--muted); font-weight: 500; margin-right: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .grid { display: grid; gap: 14px; }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .kv { font-size: 14px; }
+  .kv dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .kv dd { margin: 2px 0 0; font-weight: 700; font-size: 15px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .files a.file { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+  .files a.file:hover { border-color: #b9d6c3; box-shadow: 0 2px 10px rgba(30,80,50,.07); }
+  .files .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--green-soft);
+    display: grid; place-items: center; color: var(--green); font-weight: 800; font-size: 12px; }
+  .files .t { font-weight: 700; font-size: 14px; }
+  .files .s { font-size: 12px; color: var(--muted); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .shots a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0d1216; }
+  .shots img { display: block; width: 100%; height: auto; }
+  .field { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .field .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .field .name { font-weight: 700; font-size: 15px; }
+  .field .lim { font-size: 12px; color: var(--muted); }
+  .field .len { font-size: 12px; font-weight: 700; margin-left: auto; }
+  .field .len.ok { color: var(--green); } .field .len.over { color: #c0392b; }
+  .val { white-space: pre-wrap; font-size: 14.5px; background: #fbfcfb; border: 1px dashed var(--line);
+    border-radius: 10px; padding: 12px; margin: 0; max-height: 260px; overflow: auto; }
+  .val.short { max-height: none; }
+  button.copy { margin-top: 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: var(--green); color: #fff; border: 0; border-radius: 9px; padding: 8px 14px; }
+  button.copy:hover { background: #27653f; }
+  button.copy.done { background: #1f5a37; }
+  ul.checks { list-style: none; padding: 0; margin: 0; }
+  ul.checks li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  ul.checks li:last-child { border-bottom: 0; }
+  ul.checks input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--green); }
+  ul.checks label { cursor: pointer; }
+  ul.checks li.done label { color: var(--muted); text-decoration: line-through; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .note { font-size: 13.5px; color: var(--muted); }
+  .callout { border-left: 3px solid var(--green); background: #f0f7f2; padding: 12px 14px; border-radius: 8px;
+    font-size: 14px; }
+  .callout.warn { border-color: #d98b4a; background: #fdf6ef; }
+  footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
+  @media print {
+    header.top { display: none; } .val { max-height: none; } body { background: #fff; }
+    .card, .field { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <b>Пакет для RuStore</b>
+    <span class="pill">2.2 · versionCode 22</span>
+    <span class="pill warn">страница закрыта от индексации</span>
+    <span class="spacer"></span>
+    <a href="../index.html">← сайт игры</a>
+    <button class="copy" id="copyAll" style="margin:0">Скопировать все тексты</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <h1>Всё для карточки «КАПЧИ: 1 000 000 000» в RuStore</h1>
+  <p class="lead">Личная рабочая страница: файлы, тексты полей, ответы анкеты и чек-лист перед отправкой
+    на модерацию. Тексты скопированы в буфер одной кнопкой, галочки запоминаются в браузере.</p>
+
+  <div class="grid g4">
+    <div class="card"><dl class="kv">
+      <dt>Пакет</dt><dd class="mono">ru.kapchi.billion</dd>
+      <dt>Версия</dt><dd>2.2 · код 22</dd>
+    </dl></div>
+    <div class="card"><dl class="kv">
+      <dt>Размер APK</dt><dd>113 КБ</dd>
+      <dt>Android</dt><dd>6.0+ (minSdk 23, target 34)</dd>
+    </dl></div>
+    <div class="card"><dl class="kv">
+      <dt>Подпись</dt><dd>RSA-2048, схемы v1 + v2 + v3</dd>
+      <dt>Отпечаток SHA-256</dt><dd class="mono" style="font-size:11px;word-break:break-all">8d:72:11:c4:61:c4:57:bb:14:05:6c:de:6c:7c:36:33:90:11:a4:d1:11:bd:ff:9c:a2:8e:0a:63:19:fd:ba:97</dd>
+    </dl></div>
+    <div class="card"><dl class="kv">
+      <dt>Разрешения</dt><dd>BLUETOOTH_CONNECT (только кооп)</dd>
+      <dt>Интернет / реклама / покупки</dt><dd>нет</dd>
+    </dl></div>
+  </div>
+
+  <h2><span class="n">01</span>Файлы для загрузки</h2>
+  <div class="grid g3 files">
+    <a class="file" href="kapchi-2.2.apk" download>
+      <div class="ic">APK</div>
+      <div><div class="t">kapchi-2.2.apk</div><div class="s">подписанный билд, 113 КБ</div></div>
+    </a>
+    <a class="file" href="icon-512.png" download>
+      <div class="ic">512</div>
+      <div><div class="t">icon-512.png</div><div class="s">512×512, без прозрачности</div></div>
+    </a>
+    <a class="file" href="rustore-kit.zip" download>
+      <div class="ic">ZIP</div>
+      <div><div class="t">rustore-kit.zip</div><div class="s">иконка, 20 скриншотов и тексты</div></div>
+    </a>
+    <a class="file" href="privacy.html">
+      <div class="ic">PDF</div>
+      <div><div class="t">Политика конфиденциальности</div><div class="s">ссылка для карточки</div></div>
+    </a>
+  </div>
+
+  <h2><span class="n">02</span>Скриншоты 9:16 — для RuStore</h2>
+  <p class="note">1080×1920, JPG, до 5 МБ каждый. Первые три — самые важные: они видны в выдаче.</p>
+  <div class="shots">
+    <a href="shots-9x16/01.jpg" download><img src="shots-9x16/01.jpg" alt="Скриншот 1" loading="lazy"></a>
+    <a href="shots-9x16/02.jpg" download><img src="shots-9x16/02.jpg" alt="Скриншот 2" loading="lazy"></a>
+    <a href="shots-9x16/03.jpg" download><img src="shots-9x16/03.jpg" alt="Скриншот 3" loading="lazy"></a>
+    <a href="shots-9x16/04.jpg" download><img src="shots-9x16/04.jpg" alt="Скриншот 4" loading="lazy"></a>
+    <a href="shots-9x16/05.jpg" download><img src="shots-9x16/05.jpg" alt="Скриншот 5" loading="lazy"></a>
+    <a href="shots-9x16/06.jpg" download><img src="shots-9x16/06.jpg" alt="Скриншот 6" loading="lazy"></a>
+    <a href="shots-9x16/07.jpg" download><img src="shots-9x16/07.jpg" alt="Скриншот 7" loading="lazy"></a>
+    <a href="shots-9x16/08.jpg" download><img src="shots-9x16/08.jpg" alt="Скриншот 8" loading="lazy"></a>
+    <a href="shots-9x16/09.jpg" download><img src="shots-9x16/09.jpg" alt="Скриншот 9" loading="lazy"></a>
+    <a href="shots-9x16/10.jpg" download><img src="shots-9x16/10.jpg" alt="Скриншот 10" loading="lazy"></a>
+  </div>
+  <p class="note" style="margin-top:10px">Горизонтальные 16:9 (1920×1080) лежат рядом:
+    <a href="shots-16x9/01.jpg">01</a>, <a href="shots-16x9/02.jpg">02</a>,
+    <a href="shots-16x9/03.jpg">03</a>, <a href="shots-16x9/04.jpg">04</a>,
+    <a href="shots-16x9/05.jpg">05</a>, <a href="shots-16x9/06.jpg">06</a>,
+    <a href="shots-16x9/07.jpg">07</a>, <a href="shots-16x9/08.jpg">08</a>,
+    <a href="shots-16x9/09.jpg">09</a>, <a href="shots-16x9/10.jpg">10</a>.</p>
+
+  <h2><span class="n">03</span>Тексты полей карточки</h2>
+  <div class="grid" style="gap:14px">
+
+    <div class="field">
+      <div class="head"><span class="name">Название</span><span class="lim">до 50 символов</span>
+        <span class="len" data-for="f-name"></span></div>
+      <pre class="val short" id="f-name" data-label="Название">КАПЧИ: 1 000 000 000</pre>
+      <button class="copy" data-copy="f-name">Скопировать</button>
+    </div>
+
+    <div class="field">
+      <div class="head"><span class="name">Краткое описание</span><span class="lim">до 80 символов</span>
+        <span class="len" data-for="f-short"></span></div>
+      <pre class="val short" id="f-short" data-label="Краткое описание">Абсурдный идл-кликер: докажите, что вы человек, миллиард раз</pre>
+      <button class="copy" data-copy="f-short">Скопировать</button>
+    </div>
+
+    <div class="field">
+      <div class="head"><span class="name">Полное описание</span><span class="lim">до 4000 символов, первые 2000 видны сразу</span>
+        <span class="len" data-for="f-full"></span></div>
+      <pre class="val" id="f-full" data-label="Полное описание">«КАПЧИ: 1 000 000 000» — абсурдный идл-кликер о доверии. Вам нужно доказать, что вы человек, миллиард раз: не в тесте на собеседовании, а прямо на экране монитора в маленькой комнате.
+
+КАК ЭТО РАБОТАЕТ
+
+Вы сидите перед монитором и решаете капчи на его экране. Каждая решённая капча — капля в общий счётчик. Начало — руки и один приёмник: тапнули плитку, она ушла в счёт. Дальше вы покупаете перчатку, мышь, тачпад, автокликер, макрос и нейросеть — инструмент растёт, награда тоже.
+
+Доллары капают вместе с капчами и тратятся только на улучшения: дерево из 36 узлов в шести ветках, от точности рук до ботов, которые решают капчи без вас.
+
+ЧТО ВНУТРИ
+
+— Четыре типа капч: сетка 4×3, сетка 3×3, искажённый текст и кнопка «я не робот».
+— Босс-капча раз в сто проверок: три действия подряд и награда ×100.
+— Модификаторы: движение, невидимость, поворот, туман, мигание, зеркало.
+— Четыре режима: норма, хардкор, дзен и выживание.
+— Боты-напарники: перед забегом выбираете, сколько ботов идёт с вами.
+— Кооп по Bluetooth: два телефона рядом, общий прогресс, без сервера и интернета.
+— Альбом из 19 карточек, задания дня, достижения, скины монитора.
+— События «час пик» и DDOS, погода, ночная смена, криты и серии.
+— Казино на виртуальные доллары: ставка на тридцать секунд дохода. Реальных денег, ставок и покупок нет.
+
+ПОЧЕМУ ЭТО СТОИТ ПОПРОБОВАТЬ
+
+Игра маленькая — около 113 КБ, запускается на Android 6.0 и новее и работает полностью офлайн: в приложении нет интернета, рекламы, аналитики и встроенных покупок. Прогресс хранится на устройстве, есть код переноса между телефоном и браузерной версией.
+
+Финальная цель — 1 000 000 000 капч. На этом числе открывается экран победы и единственная кнопка в игре.</pre>
+      <button class="copy" data-copy="f-full">Скопировать</button>
+    </div>
+
+    <div class="field">
+      <div class="head"><span class="name">Что нового в версии 2.2</span><span class="lim">до 500 символов</span>
+        <span class="len" data-for="f-whatsnew"></span></div>
+      <pre class="val short" id="f-whatsnew" data-label="Что нового">Исправлен вылет при запуске, если на телефоне осталось сохранение от прошлой версии. Счётчик заданий дня и список заданий больше не мешают друг другу, прогресс подхватывается как есть. Если что-то всё же упадёт, на экране появится текст ошибки, а не пустой рабочий стол.</pre>
+      <button class="copy" data-copy="f-whatsnew">Скопировать</button>
+    </div>
+
+    <div class="field">
+      <div class="head"><span class="name">Ключевые слова</span><span class="lim">для поиска внутри магазина</span>
+        <span class="len" data-for="f-keys"></span></div>
+      <pre class="val short" id="f-keys" data-label="Ключевые слова">идл, кликер, капча, инкрементальная игра, тапалка, абсурд, сатира, офлайн-игра, миллиард</pre>
+      <button class="copy" data-copy="f-keys">Скопировать</button>
+    </div>
+
+    <div class="field">
+      <div class="head"><span class="name">Контакты разработчика</span><span class="lim">почта и сайт</span></div>
+      <pre class="val short" id="f-contacts" data-label="Контакты">Сайт: https://normanrus.github.io/kapcha/
+Почта: (вписать свою — она попадёт в карточку)</pre>
+      <button class="copy" data-copy="f-contacts">Скопировать</button>
+    </div>
+
+  </div>
+
+  <h2><span class="n">04</span>Анкета: что выбирать</h2>
+  <div class="card">
+    <table>
+      <tr><th>Поле</th><th>Значение</th><th>Комментарий</th></tr>
+      <tr><td>Тип приложения</td><td>Игра</td><td>—</td></tr>
+      <tr><td>Основная категория</td><td>Игры → Казуальные</td><td>идл-кликер, без сюжетной кампании</td></tr>
+      <tr><td>Дополнительная категория</td><td>Игры → Симуляторы</td><td>необязательно</td></tr>
+      <tr><td>Возрастной рейтинг</td><td>12+</td><td>насилия и крови нет; есть казино на игровую валюту без реальных ставок</td></tr>
+      <tr><td>Язык</td><td>Русский</td><td>интерфейс только на русском</td></tr>
+      <tr><td>Цена</td><td>Бесплатно</td><td>встроенных покупок и подписок нет</td></tr>
+      <tr><td>Реклама</td><td>Нет</td><td>рекламных SDK в APK нет</td></tr>
+      <tr><td>Данные пользователя</td><td>Не собираются</td><td>нет сети, аналитики, crash-репортеров; прогресс только на устройстве</td></tr>
+      <tr><td>Разрешения</td><td>BLUETOOTH_CONNECT</td><td>только для коопа между двумя телефонами рядом; запрашивается по кнопке</td></tr>
+      <tr><td>Политика конфиденциальности</td><td><a href="privacy.html">ссылка</a></td><td>обязательна для карточки</td></tr>
+    </table>
+  </div>
+
+  <h2><span class="n">05</span>Чек-лист перед отправкой</h2>
+  <div class="card">
+    <ul class="checks" id="checks">
+      <li><input type="checkbox" id="c1"><label for="c1">APK подписан и ставится поверх прошлой версии (versionCode 22 больше 21)</label></li>
+      <li><input type="checkbox" id="c2"><label for="c2">Пакет в консоли совпадает с APK: <span class="mono">ru.kapchi.billion</span></label></li>
+      <li><input type="checkbox" id="c3"><label for="c3">Иконка 512×512 без прозрачности, залита по всей площади</label></li>
+      <li><input type="checkbox" id="c4"><label for="c4">Скриншоты 9:16, сняты с текущей версии, без чужих логотипов</label></li>
+      <li><input type="checkbox" id="c5"><label for="c5">В названии и кратком описании нет ссылок и эмодзи</label></li>
+      <li><input type="checkbox" id="c6"><label for="c6">В описании нет упоминаний других магазинов приложений</label></li>
+      <li><input type="checkbox" id="c7"><label for="c7">Указана политика конфиденциальности и контактная почта</label></li>
+      <li><input type="checkbox" id="c8"><label for="c8">Проверено на чистой установке и поверх версии 2.1 (нет вылета)</label></li>
+      <li><input type="checkbox" id="c9"><label for="c9">Загружен скриншот с экраном запроса разрешения Bluetooth (для модератора)</label></li>
+      <li><input type="checkbox" id="c10"><label for="c10">Отмечено: приложение бесплатное, без покупок и рекламы</label></li>
+    </ul>
+    <p class="note" id="checkStat" style="margin:12px 0 0"></p>
+  </div>
+
+  <h2><span class="n">06</span>Где чаще всего отказывают</h2>
+  <div class="grid" style="gap:12px">
+    <div class="callout">Ссылки в описании. Магазин не любит внешние ссылки и упоминания других площадок —
+      в текстах выше их нет намеренно.</div>
+    <div class="callout">Скриншоты не с текущей версии. Если на картинке видна математическая капча, а её в 2.1 убрали,
+      модератор попросит переснять. Набор в этом пакете снят с 2.2.</div>
+    <div class="callout">Разрешение без объяснения. Для Bluetooth в описании заявлен кооп, а в анкете указано,
+      что данные не собираются — это снимает вопросы.</div>
+    <div class="callout warn">Казино. Внутриигровая валюта, ставок на реальные деньги и покупок нет — так и написано
+      в описании. Если модератор спросит, отвечайте именно этой формулировкой.</div>
+  </div>
+
+  <h2><span class="n">07</span>Порядок действий</h2>
+  <div class="card">
+    <ol style="margin:0;padding-left:20px">
+      <li>Скачать APK и иконку выше, загрузить сборку в консоли RuStore.</li>
+      <li>Заполнить карточку: название, краткое и полное описание, ключевые слова — кнопками «Скопировать».</li>
+      <li>Прикрепить 10 скриншотов 9:16 в нужном порядке (01 — первым).</li>
+      <li>Указать категорию, рейтинг 12+, политику конфиденциальности и почту.</li>
+      <li>Пройти чек-лист, отправить на модерацию и следить за письмом на почту разработчика.</li>
+    </ol>
+  </div>
+
+  <footer>
+    Личная страница сборки. Не индексируется и не связана с сайтом игры.
+    Собрано для версии 2.2 · APK 113 КБ · подпись CN=Kapchi.
+  </footer>
+</div>
+
+<script>
+  function len(el) { return el.textContent.replace(/\s+$/, "").length; }
+
+  document.querySelectorAll(".len").forEach(function (badge) {
+    var el = document.getElementById(badge.getAttribute("data-for"));
+    if (!el) return;
+    var n = len(el);
+    var lim = { "f-name": 50, "f-short": 80, "f-full": 4000, "f-whatsnew": 500 }[el.id];
+    badge.textContent = n + (lim ? " / " + lim : " симв.");
+    if (lim) badge.className = "len " + (n <= lim ? "ok" : "over");
+  });
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "Скопировано";
+      btn.className = "copy done";
+      setTimeout(function () { btn.textContent = old; btn.className = "copy"; }, 1400);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  }
+
+  function fallback(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  document.querySelectorAll("button.copy[data-copy]").forEach(function (btn) {
+    btn.onclick = function () {
+      copyText(document.getElementById(btn.getAttribute("data-copy")).textContent.trim(), btn);
+    };
+  });
+
+  document.getElementById("copyAll").onclick = function () {
+    var out = ["КАПЧИ: 1 000 000 000 — тексты карточки RuStore", ""];
+    document.querySelectorAll("pre.val[data-label]").forEach(function (el) {
+      out.push("## " + el.getAttribute("data-label"));
+      out.push(el.textContent.trim());
+      out.push("");
+    });
+    copyText(out.join("\n"), this);
+  };
+
+  var boxes = document.querySelectorAll("#checks input");
+  var stat = document.getElementById("checkStat");
+  function paint() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      b.parentNode.className = b.checked ? "done" : "";
+      if (b.checked) done++;
+    });
+    stat.textContent = "Готово " + done + " из " + boxes.length;
+  }
+  boxes.forEach(function (b) {
+    b.checked = localStorage.getItem("rs-" + b.id) === "1";
+    b.onchange = function () {
+      localStorage.setItem("rs-" + b.id, b.checked ? "1" : "0");
+      paint();
+    };
+  });
+  paint();
+</script>
+</body>
+</html>
