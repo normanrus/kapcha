@@ -13,7 +13,7 @@ const st = {
   manualSolved: 0, errors: 0, runs: 0, playedMs: 0, achMask: 0, bestIncome: 0,
   boostLeft: 0, questIndex: 0, questsDone: 0, serverProgress: 0, serverMilestones: 0,
   lastDaily: 0, dailyCount: 0, savedAt: 0, soundOn: true,
-  mode: 'normal', lives: 3, bossLeft: 100, bossKilled: 0, casinoSpins: 0,
+  mode: 'normal', lives: 3, bossLeft: 100, bossKilled: 0, casinoSpins: 0, coopBots: 0,
   album: {}, albumBonus: 0, theme: 'def', themes: { def: 1 },
   dailyDate: 0, dailyTasks: [], dailyBase: null, endReason: '', crits: 0
 };
@@ -38,7 +38,9 @@ const moneyMult = () => (1 + 0.2 * st.lv[MARKET] + 0.1 * st.lv[CASHBACK]) *
   (1 + 0.3 * st.lv[SUB]) * (st.lv[IPO] > 0 ? 2 : 1) * allMult();
 const comboCap = () => 2 + 0.1 * st.lv[REFLEX] + 0.2 * st.lv[MEMORY] + 0.25 * st.lv[MEDIT];
 const comboMult = () => Math.min(comboCap(), 1 + 0.05 * st.combo);
-const baseIncome = () => rate() * reward();
+const coopRate = () => st.coopBots > 0
+  ? st.coopBots * 0.5 * tool() * albumMult() * (1 + 0.10 * st.lv[QA]) : 0;
+const baseIncome = () => (rate() + coopRate()) * reward();
 const income = () => baseIncome() * (st.boostLeft > 0 ? boostMult() : 1);
 const nodeCost = i => TREE[i].base * Math.pow(TREE[i].g, st.lv[i]) * (1 - 0.06 * st.lv[OPT]);
 const nodeOpen = i => (i % COLS === 0) || st.lv[i - 1] >= 1;
@@ -143,6 +145,7 @@ function load() {
 }
 
 function resetRun() {
+  const bots = st.coopBots || 0;
   st.progress = 0;
   st.dollars = 0;
   st.lv = new Array(NODES).fill(0);
@@ -160,6 +163,7 @@ function resetRun() {
   st.bossKilled = 0;
   st.casinoSpins = 0;
   st.endReason = '';
+  st.coopBots = bots;
   st.runs++;
   cap = newCap();
   save();
@@ -173,16 +177,15 @@ function layout() {
   const pad = 10;
   const rightW = Math.min(126, W * 0.16);
   const bx0 = W - pad - rightW, bx1 = W - pad;
-  R.confirm = { x: bx0, y: 38, w: rightW, h: 62 };
-  R.tree = { x: bx0, y: 106, w: rightW, h: 42 };
-  R.boost = { x: bx0, y: 154, w: rightW, h: 42 };
+  R.tree = { x: bx0, y: 38, w: rightW, h: 42 };
+  R.boost = { x: bx0, y: 86, w: rightW, h: 42 };
   const half = (rightW - 6) / 2;
-  R.ach = { x: bx0, y: 202, w: half, h: 32 };
-  R.stats = { x: bx0 + half + 6, y: 202, w: half, h: 32 };
-  R.casino = { x: bx0, y: 240, w: half, h: 30 };
-  R.server = { x: bx0 + half + 6, y: 240, w: half, h: 30 };
-  R.album = { x: bx0, y: 274, w: half, h: 30 };
-  R.daily = { x: bx0 + half + 6, y: 274, w: half, h: 30 };
+  R.ach = { x: bx0, y: 134, w: half, h: 32 };
+  R.stats = { x: bx0 + half + 6, y: 134, w: half, h: 32 };
+  R.casino = { x: bx0, y: 172, w: half, h: 30 };
+  R.server = { x: bx0 + half + 6, y: 172, w: half, h: 30 };
+  R.album = { x: bx0, y: 208, w: rightW, h: 28 };
+  R.daily = { x: bx0, y: 242, w: rightW, h: 28 };
   R.pause = { x: W - 36, y: 6, w: 28, h: 26 };
   R.set = { x: W - 72, y: 6, w: 28, h: 26 };
 
@@ -198,6 +201,7 @@ function layout() {
   R.mon = { x: cx - monW / 2, y: top, w: monW, h: monH };
   R.scr = { x: R.mon.x + 12, y: R.mon.y + 11, w: monW - 24, h: monH - 28 };
   R.win = { x: R.scr.x + 30, y: R.scr.y + 6, w: R.scr.w - 35, h: R.scr.h - 21 };
+  R.confirm = { x: R.win.x + 8, y: R.win.y + R.win.h - 27, w: R.win.w - 16, h: 20 };
   const bodyTop = R.win.y + 13 + 19;
   const bodyH = R.win.y + R.win.h - 5 - bodyTop;
   const tw = Math.max(24, Math.min((R.win.w - 8) / 4.3, (bodyH - 2) / 3.2));

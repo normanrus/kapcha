@@ -13,15 +13,20 @@ function layoutMenu() {
   for (let i = 0; i < 4; i++) {
     M.mode.push({ x: bx0 + i * (mw + 3), y: y0 + 90, w: mw, h: 26, key: MODE_KEYS[i] });
   }
+  M.bots = [];
+  const bwid = (bx1 - bx0 - 12) / 5;
+  for (let i = 0; i < 5; i++) {
+    M.bots.push({ x: bx0 + i * (bwid + 3), y: y0 + 124, w: bwid, h: 22, n: [0, 1, 3, 5, 10][i] });
+  }
   const half = (bx1 - bx0 - 8) / 2;
-  M.ach = { x: bx0, y: y0 + 124, w: half, h: 30 };
-  M.stats = { x: bx0 + half + 8, y: y0 + 124, w: half, h: 30 };
-  M.casino = { x: bx0, y: y0 + 158, w: half, h: 30 };
-  M.server = { x: bx0 + half + 8, y: y0 + 158, w: half, h: 30 };
-  M.album = { x: bx0, y: y0 + 192, w: half, h: 30 };
-  M.daily = { x: bx0 + half + 8, y: y0 + 192, w: half, h: 30 };
-  M.skins = { x: bx0, y: y0 + 226, w: half, h: 30 };
-  M.set = { x: bx0 + half + 8, y: y0 + 226, w: half, h: 30 };
+  M.ach = { x: bx0, y: y0 + 154, w: half, h: 30 };
+  M.stats = { x: bx0 + half + 8, y: y0 + 154, w: half, h: 30 };
+  M.casino = { x: bx0, y: y0 + 188, w: half, h: 30 };
+  M.server = { x: bx0 + half + 8, y: y0 + 188, w: half, h: 30 };
+  M.album = { x: bx0, y: y0 + 222, w: half, h: 30 };
+  M.daily = { x: bx0 + half + 8, y: y0 + 222, w: half, h: 30 };
+  M.skins = { x: bx0, y: y0 + 256, w: half, h: 30 };
+  M.set = { x: bx0 + half + 8, y: y0 + 256, w: half, h: 30 };
 }
 
 function drawMenu() {
@@ -57,6 +62,12 @@ function drawMenu() {
   for (const m of M.mode) {
     const on = st.mode === m.key;
     btn(m, MODES[m.key].name, on ? '#17301f' : '#131a23', on ? C.green : C.line,
+      on ? C.green : C.dim, 7.6);
+  }
+  txt('БОТЫ С ВАМИ', M.bots[0].x, M.bots[0].y - 5, 6.2, C.dim, 'left', true);
+  for (const b of M.bots) {
+    const on = (st.coopBots || 0) === b.n;
+    btn(b, b.n === 0 ? '—' : '' + b.n, on ? '#17301f' : '#131a23', on ? C.green : C.line,
       on ? C.green : C.dim, 7.6);
   }
   btn(M.ach, 'ДОСТИЖЕНИЯ', '#161d27', C.line, C.text, 8);
@@ -517,12 +528,19 @@ function onUp(x, y) {
 function tap(x, y) {
   if (screenName === 'menu') {
     if (inside(M.play, x, y)) { screenName = 'play'; return; }
-    if (inside(M.newRun, x, y)) { resetRun(); screenName = 'play'; return; }
+    if (inside(M.newRun, x, y)) { resetRun(); save(); screenName = 'play'; return; }
     for (const m of M.mode) {
       if (inside(m, x, y)) {
         st.mode = m.key;
         toast('РЕЖИМ', MODES[m.key].name + ' · ' + MODES[m.key].desc, C.green);
         resetRun();
+        save();
+        return;
+      }
+    }
+    for (const b of M.bots) {
+      if (inside(b, x, y)) {
+        st.coopBots = b.n;
         save();
         return;
       }
@@ -608,7 +626,7 @@ function confirm() {
   if (typeof mini !== 'undefined' && mini.kind) return;
   if (cap.type === 'robot') return;
   if (cap.type === 'boss') { bossConfirm(); return; }
-  if (cap.type === 'math' || cap.type === 'text') {
+  if (cap.type === 'text') {
     if (!cap.input) return;
     if (cap.input === cap.answer) solveCap('normal'); else wrong();
     return;
@@ -645,7 +663,7 @@ function solveCap(kind) {
 function wrong() {
   errT = 1; flash = 1; flashColor = C.red;
   st.errors++;
-  if (cap.type === 'math' || cap.type === 'text') cap.input = '';
+  if (cap.type === 'text' || cap.type === 'boss') cap.input = '';
   if (st.mode === 'zen') return;
   st.combo = 0;
   if (ev.type === 'ddos') { toast('АТАКА', 'серия сброшена', C.red); evEnd(false); }
@@ -869,12 +887,6 @@ function selfTest() {
   m0 = st.manualSolved; tapR(R.confirm);
   ck('grid3-solve', st.manualSolved === m0 + 1);
 
-  FORCE_CAP = 'math'; cap = newCap(); drawPlay();
-  for (const ch of cap.answer) tapR(keyRects(cap.keys, 4).find(k => k.label === ch));
-  ck('math-input', cap.input === cap.answer);
-  m0 = st.manualSolved; tapR(R.confirm);
-  ck('math-solve', st.manualSolved === m0 + 1);
-
   FORCE_CAP = 'text'; cap = newCap(); drawPlay();
   m0 = st.manualSolved;
   const word = cap.word;
@@ -896,7 +908,7 @@ function selfTest() {
   }
   tapR(R.confirm);
   ck('boss-step1', cap.step === 1);
-  for (const ch of cap.answer) tapR(keyRects(cap.keys, 4).find(k => k.label === ch));
+  for (const ch of cap.word) tapR(textLayout().keys.find(k => k.label === ch));
   tapR(R.confirm);
   ck('boss-step2', cap.step === 2);
   drawPlay();

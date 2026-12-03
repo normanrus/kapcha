@@ -1,4 +1,4 @@
-const CACHE = 'kapchi-v30';
+const CACHE = 'kapchi-v31';
 const FILES = ['./', './index.html', './data.js', './game.js', './draw.js', './extra.js', './ui.js',
   './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 

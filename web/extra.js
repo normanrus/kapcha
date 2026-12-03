@@ -50,7 +50,6 @@ function buyTheme(k) {
 const ALBUM = [
   ['grid', 'СЕТКА 4×3', 'обычная проверка на 12 плитках'],
   ['grid3', 'СЕТКА 3×3', 'маленькое поле, три верных плитки'],
-  ['math', 'МАТЕМАТИКА', 'пример со скобками и порядком действий'],
   ['text', 'ИСКАЖЁННЫЙ ТЕКСТ', 'четыре буквы сквозь помехи'],
   ['robot', 'РЕКАПЧА', 'одна кнопка «я не робот»'],
   ['boss', 'БОСС-КАПЧА', 'три действия подряд, ×100'],
@@ -109,7 +108,7 @@ const MODES = {
 const MODE_KEYS = ['normal', 'hardcore', 'zen', 'survival'];
 
 // ======================= ТИПЫ КАПЧ =======================
-const CAP_KEYS = ['grid', 'grid3', 'math', 'text', 'robot'];
+const CAP_KEYS = ['grid', 'grid3', 'text', 'robot'];
 const WORDS = ['КОТ', 'СОН', 'РОТ', 'НОС', 'МОХ', 'СОК', 'КОМ', 'ТОК'];
 const LETTERS = ['К', 'О', 'Т', 'С', 'Н', 'Р', 'М', 'Х', 'В', 'А', 'Е', 'И'];
 
@@ -123,12 +122,11 @@ function pickCapType() {
   }
   if (st.mode === 'zen') return 'grid';
   if (st.bossLeft <= 0) return 'boss';
-  if (Math.random() < 0.05) return 'mini';
+  if (Math.random() < 0.02) return 'mini';
   const r = Math.random();
-  if (r < 0.34) return 'grid';
-  if (r < 0.52) return 'grid3';
-  if (r < 0.72) return 'math';
-  if (r < 0.90) return 'text';
+  if (r < 0.58) return 'grid';
+  if (r < 0.80) return 'grid3';
+  if (r < 0.94) return 'text';
   return 'robot';
 }
 
@@ -171,17 +169,6 @@ function fillCap(c) {
     return;
   }
 
-  if (c.type === 'math') {
-    const a = 2 + Math.floor(Math.random() * 12);
-    const b = 2 + Math.floor(Math.random() * 9);
-    const k = 2 + Math.floor(Math.random() * 8);
-    const hard = st.progress > 2e5 && Math.random() < 0.5;
-    c.expr = hard ? a + ' + ' + b + ' × ' + k : a + ' × ' + b;
-    c.answer = String(hard ? a + b * k : a * b);
-    c.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '←', '0', 'OK'];
-    return;
-  }
-
   if (c.type === 'text') {
     let w = WORDS[Math.floor(Math.random() * WORDS.length)];
     c.word = w;
@@ -207,11 +194,10 @@ function buildBoss(c) {
     const i = Math.floor(Math.random() * 9);
     if (c.cats[i] !== 0) { c.cats[i] = 0; placed++; }
   }
-  const a = 3 + Math.floor(Math.random() * 9), b = 3 + Math.floor(Math.random() * 9);
-  c.expr = a + ' × ' + b;
-  c.answer = String(a * b);
+  c.word = WORDS[Math.floor(Math.random() * WORDS.length)];
+  c.answer = c.word;
   c.input = '';
-  c.keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
+  c.keys = LETTERS.slice();
   c.lines = [];
   for (let k = 0; k < 12; k++) c.lines.push([Math.random(), Math.random(), Math.random(), Math.random()]);
   c.mods = {};
@@ -220,7 +206,7 @@ function buildBoss(c) {
 // ======================= РАСКЛАДКА ВНУТРИ ОКНА =======================
 function bodyRect() {
   const w = R.win;
-  return { x: w.x + 6, y: w.y + 32, w: w.w - 12, h: w.h - 38 };
+  return { x: w.x + 6, y: w.y + 32, w: w.w - 12, h: w.h - 64 };
 }
 
 function tileRects(cols, rows) {
@@ -562,8 +548,7 @@ function extraTick(dt) {
 function drawCapBody() {
   if (mini.kind) { drawMini(); return; }
   if (cap.type === 'grid' || cap.type === 'grid3' || (cap.type === 'boss' && cap.step === 0)) drawGridTiles();
-  else if (cap.type === 'math' || (cap.type === 'boss' && cap.step === 1)) drawKeypad();
-  else if (cap.type === 'text') drawTextCap();
+  else if (cap.type === 'text' || (cap.type === 'boss' && cap.step === 1)) drawTextCap();
   else if (cap.type === 'robot') drawRobot();
   else if (cap.type === 'boss' && cap.step === 2) drawBossButton();
 }
@@ -835,19 +820,7 @@ function capTap(x, y) {
     return true;
   }
 
-  if (cap.type === 'math' || (cap.type === 'boss' && cap.step === 1)) {
-    const keys = keyRects(cap.keys, 4);
-    for (const k of keys) {
-      if (!inside(k, x, y)) continue;
-      if (k.label === '←') cap.input = cap.input.slice(0, -1);
-      else if (k.label === 'OK') confirm();
-      else if (cap.input.length < 4) cap.input += k.label;
-      return true;
-    }
-    return true;
-  }
-
-  if (cap.type === 'text') {
+  if (cap.type === 'text' || (cap.type === 'boss' && cap.step === 1)) {
     const keys = textLayout().keys;
     for (const k of keys) {
       if (!inside(k, x, y)) continue;

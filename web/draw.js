@@ -453,9 +453,6 @@ function drawCaptchaWindow() {
     const hw = ctx.measureText('ВЫБЕРИТЕ ВСЕ: ').width;
     txt(CATS[cap.target], w.x + 6 + hw, by, 8.5, C.green, 'left', true);
     if (bonus) txt(bonus, w.x + w.w - 6, by, 7.5, C.yellow, 'right', true);
-  } else if (cap.type === 'math') {
-    txt('РЕШИТЕ ПРИМЕР', w.x + 6, by, 8.5, C.muted, 'left', true);
-    txt('введите ответ', w.x + w.w - 6, by, 6.4, C.dim, 'right', false);
   } else if (cap.type === 'text') {
     txt('ПРОЧИТАЙТЕ И ВВЕДИТЕ', w.x + 6, by, 8.5, C.muted, 'left', true);
     txt(cap.input.length + ' / ' + cap.word.length, w.x + w.w - 6, by, 6.4, C.dim, 'right', false);
@@ -520,7 +517,7 @@ function drawCaptchaWindow() {
 function canConfirm() {
   if (typeof mini !== 'undefined' && mini.kind) return false;
   if (cap.type === 'grid' || cap.type === 'grid3') return cap.picked.some(p => p);
-  if (cap.type === 'math' || cap.type === 'text') return cap.input.length > 0;
+  if (cap.type === 'text') return cap.input.length > 0;
   if (cap.type === 'boss') return cap.step === 0 && cap.picked.some(p => p);
   return false;
 }
@@ -561,14 +558,15 @@ function drawHud() {
 
 function drawSideButtons() {
   const ok = canConfirm();
-  btn(R.confirm, confirmLabel(), ok ? C.green : '#161d27',
-    ok ? C.green : C.line, ok ? '#08130c' : C.dim, Math.min(15, R.confirm.w * 0.13));
+  let label = confirmLabel();
   let sub = 'выбрано ' + cap.picked.filter(p => p).length + ' из ' + cap.count;
-  if (cap.type === 'math' || cap.type === 'text') sub = 'ответ: ' + (cap.input || '—');
-  else if (cap.type === 'robot') sub = 'нажмите в окне';
+  if (cap.type === 'text') sub = 'введено ' + cap.input.length + ' / ' + (cap.word || '').length;
+  else if (cap.type === 'robot') sub = '';
   else if (cap.type === 'boss') sub = 'шаг ' + (cap.step + 1) + ' из 3';
-  if (typeof mini !== 'undefined' && mini.kind) sub = 'мини-игра';
-  txt(sub, R.confirm.x + R.confirm.w / 2, R.confirm.y + 44, 7.4, ok ? '#0b2a17' : C.dim, 'center', false);
+  if (typeof mini !== 'undefined' && mini.kind) sub = 'награда ×5';
+  const line = sub ? label + '  ·  ' + sub : label;
+  btn(R.confirm, line, ok ? C.green : '#161d27', ok ? C.green : C.line,
+    ok ? '#08130c' : C.dim, Math.min(8.6, R.confirm.h * 0.42));
 
   const avail = countAvailable();
   btn(R.tree, 'ДЕРЕВО' + (avail > 0 ? ' · ' + avail : ''), '#161d27', avail > 0 ? C.green : C.line,
